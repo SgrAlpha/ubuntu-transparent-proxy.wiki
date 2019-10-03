@@ -1,4 +1,3 @@
-# 解决 DNS 污染问题
 1. 下载 [overture](https://github.com/shawn1m/overture/releases)，我这里使用的是 v1.5
 ```shell script
 cd ~
