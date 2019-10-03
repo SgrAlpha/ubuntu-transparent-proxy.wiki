@@ -28,12 +28,8 @@
 * 跳板机用于访问外网的网口 -> 光猫的LAN口（注意区分百兆口和千兆口，优先使用千兆口）。
 * 跳板机用于内网的的网口 -> 内网交换机/有线路由器/无线路由的WAN口。
 
-## 4. 跳板机网络配置
-
-### [4.1. 配置 IP](https://github.com/SgrAlpha/ubuntu-transparent-proxy/wiki/%E9%85%8D%E7%BD%AEIP)
-
-### [4.2. 配置 DNS 和 DHCP](https://github.com/SgrAlpha/ubuntu-transparent-proxy/wiki/%E9%85%8D%E7%BD%AE-DNS-%E5%92%8C-DHCP)
-
-### [4.3. 配置透明代理](https://github.com/SgrAlpha/ubuntu-transparent-proxy/wiki/%E9%85%8D%E7%BD%AE%E9%80%8F%E6%98%8E%E4%BB%A3%E7%90%86)
-
-### [4.4. 解决 DNS 污染问题](https://github.com/SgrAlpha/ubuntu-transparent-proxy/wiki/%E8%A7%A3%E5%86%B3-DNS-%E6%B1%A1%E6%9F%93%E9%97%AE%E9%A2%98)
+## 跳板机网络配置
+1. [配置 IP](https://github.com/SgrAlpha/ubuntu-transparent-proxy/wiki/%E9%85%8D%E7%BD%AEIP)
+2. [配置 DNS 和 DHCP](https://github.com/SgrAlpha/ubuntu-transparent-proxy/wiki/%E9%85%8D%E7%BD%AE-DNS-%E5%92%8C-DHCP)
+3. [配置透明代理](https://github.com/SgrAlpha/ubuntu-transparent-proxy/wiki/%E9%85%8D%E7%BD%AE%E9%80%8F%E6%98%8E%E4%BB%A3%E7%90%86)
+4. [解决 DNS 污染问题](https://github.com/SgrAlpha/ubuntu-transparent-proxy/wiki/%E8%A7%A3%E5%86%B3-DNS-%E6%B1%A1%E6%9F%93%E9%97%AE%E9%A2%98)
