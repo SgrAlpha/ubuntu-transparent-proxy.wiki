@@ -154,7 +154,7 @@ curl https://raw.githubusercontent.com/gfwlist/gfwlist/master/gfwlist.txt \
 sudo vi /lib/systemd/system/overture.service
 ```
 9. 在里面粘贴如下内容([模版](https://github.com/shawn1m/overture/blob/master/debian/overture.service))：
-```
+```ini
 #  This file is part of overture.
 #
 #  This file is default for Debian packaging. See also
