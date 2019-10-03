@@ -31,40 +31,9 @@
 ## 跳板机网络配置
 这部分需要在跳板机的命令行里进行操作，后面以 Ubuntu Server 18.04 为例，低版本或者桌面版可能会有些许不同，但基本原理类似。
 
-### 配置IP
-运行 `ifconfig -a` 查看网卡信息，应该会看到三个或者以上的网卡，名称可能会不同，需要自行区分：
-  * **enp2s0f0**，这是连接光猫的网卡，视为**外网网卡**
-  * **ens9**，另一块网卡，视为**内网网卡**
-  * **lo**，本地
-
-在新的 Ubuntu Server 18.04 TLS 中，控制网络组件是一个叫做**netplan**的东西，与之前大家熟悉的直接编辑`/etc/network/interfaces`不太一样。其配置文件在 `/etc/netplan/` 目录下，通常以数字开头，数字越大权重越大。全新安装的系统通常是有一个配置文件，可以使用：
-```shell script
-sudo ls /etc/netplan/
-```
-列出所有的配置文件，找其中最大的一个编辑，我这里是`50-cloud-init.yaml`。
-```shell script
-sudo vi /etc/netplan/50-cloud-init.yaml
-```
-将其中的内容替换成：
-```yaml
-network:
-    ethernets:
-        enp2s0f0:
-            dhcp4: yes
-        ens9:
-            dhcp4: no
-            addresses: [192.168.3.1/24, ]
-    version: 2
-```
-其中对于外网网卡 **enp2s0f0** 我们使用了DHCP，接受由光猫动态分配的地址；而对于内网网卡 **ens9** 我们给他分配了一个静态的地址 **192.168.3.1**，这个地址将会成为内网机器的DHCP服务器地址、网关以及DNS服务器地址。保存之后运行下面的命令可以让配置马上生效：
-```shell script
-sudo netplan apply
-```
-成功之后可以再运行 `ifconfig -a` 检查是否配置正确。
+### [配置 IP](https://github.com/SgrAlpha/ubuntu-transparent-proxy/wiki/%E9%85%8D%E7%BD%AEIP)
 
 ### [配置 DNS 和 DHCP](https://github.com/SgrAlpha/ubuntu-transparent-proxy/wiki/%E9%85%8D%E7%BD%AE-DNS-%E5%92%8C-DHCP)
-
-这时候连接到内网网卡的设备已经可以拿到自动分配的 IP 地址了，但暂时还上不了网。
 
 ### 配置透明代理
 
