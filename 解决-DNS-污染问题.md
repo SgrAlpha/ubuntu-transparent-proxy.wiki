@@ -181,7 +181,7 @@ WantedBy=multi-user.target
 ```
 10. 创建存放默认变量的配置文件
 ```shell script
-sudo vi /lib/systemd/system/overture.service
+sudo vi /etc/default/overture
 ```
 11. 内容([模版](https://github.com/shawn1m/overture/blob/master/debian/overture.default))如下：
 ```properties
