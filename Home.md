@@ -226,7 +226,8 @@ sudo vi /opt/overture/config.json
   "DomainTTLFile" : "/opt/overture/domain_ttl_sample",
   "CacheSize" : 0,
   "RejectQType": [255]
-}```
+}
+```
 4. 其中的：
    * **BindAddress** - 服务绑定的地址，我们把端口号换成 **5353** 以避免和 dnsmasq 冲突
    * **PrimaryDNS** - 若干主 DNS 服务器，用于非污染域名解析，这里配置了几个阿里云的节点，速度还算不错
