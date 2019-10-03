@@ -1,3 +1,5 @@
+这里我们使用 **dnsmasq** 来担任 DNS 以及 DHCP 的角色，当然也可以用 **isc-dhcp-server** 来做 DHCP，可以按照个人喜好来定。
+
 1. 安装 `dnsmasq`：
 ```shell script
 sudo apt update && sudo apt install dnsmasq -y
