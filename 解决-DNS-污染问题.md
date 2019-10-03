@@ -1,3 +1,4 @@
+## 安装配置 overture
 1. 下载 [overture](https://github.com/shawn1m/overture/releases)，我这里使用的是 v1.5
 ```shell script
 cd ~
@@ -148,11 +149,77 @@ curl https://raw.githubusercontent.com/gfwlist/gfwlist/master/gfwlist.txt \
   | sed 's#^\.\+##' | sort -u \
   | sudo tee /opt/overture/gfw_domain_list.txt
 ```
-8. 再次打开 dnsmasq 的配置文件
+8. 创建服务
+```shell script
+sudo vi /lib/systemd/system/overture.service
+```
+9. 在里面粘贴如下内容([模版](https://github.com/shawn1m/overture/blob/master/debian/overture.service))：
+```
+#  This file is part of overture.
+#
+#  This file is default for Debian packaging. See also
+#  /etc/default/overture for environment variables.
+
+[Unit]
+Description=DNS upstream switcher written in Go in order to purify DNS records
+Documentation=https://github.com/shawn1m/overture
+After=network.target
+
+[Service]
+User=nobody
+Group=nogroup
+LimitNOFILE=32768
+EnvironmentFile=-/etc/default/overture
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+ExecStart=/opt/overture/overture-linux-amd64 -c ${CONFFILE} ${DAEMON_ARGS}
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+10. 创建存放默认变量的配置文件
+```shell script
+sudo vi /lib/systemd/system/overture.service
+```
+11. 内容([模版](https://github.com/shawn1m/overture/blob/master/debian/overture.default))如下：
+```properties
+#
+# This is a POSIX shell fragment
+#
+# Note: `START', `GROUP' and `MAXFD' options are not recognized by systemd.
+# Please change those settings in the corresponding systemd unit file.
+
+# Enable during startup?
+START=yes
+
+# Configuration file
+CONFFILE="/opt/overture/config.json"
+
+# Extra command line arguments
+DAEMON_ARGS=""
+
+# User and group to run the server as
+USER=nobody
+GROUP=nogroup
+
+# Number of maximum file descriptors
+MAXFD=32768
+```
+12. 运行服务并设置为开机自动启动
+```shell script
+sudo systemctl enable overture.service
+sudo systemctl start overture.service
+sudo systemctl status overture.service
+```
+
+## 配置 dnsmasq 使用 overture 作为上游服务器
+1. 打开 dnsmasq 的配置文件
 ```shell script
 sudo vi /etc/dnsmasq.conf
 ```
-9. 删去或者注释掉所有之前添加的上游 DNS 服务器，改成：
+2. 删去或者注释掉所有之前添加的上游 DNS 服务器，改成：
 ```properties
 server=127.0.0.1#5353   # 这里只保留 overture 的监听地址
 #server=223.5.5.5#53
@@ -160,12 +227,14 @@ server=127.0.0.1#5353   # 这里只保留 overture 的监听地址
 #server=119.29.29.29#53
 #server=119.28.28.28#53
 ```
-10. 重启服务
+3. 保存并退出
+4. 重启 dnsmasq 服务
 ```shell script
-sudo systemctl restart overture.service
 sudo systemctl restart dnsmasq.service
 ```
-11. 测试
+
+## 测试效果
 ```shell script
 dig @127.0.0.1 -p 53 www.google.com
+dig @127.0.0.1 -p 53 www.facebook.com
 ```
