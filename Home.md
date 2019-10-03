@@ -61,3 +61,167 @@ network:
 sudo netplan apply
 ```
 成功之后可以再运行 `ifconfig -a` 检查是否配置正确。
+
+### 配置 DNS 和 DHCP
+1. 安装 `dnsmasq`：
+```shell script
+sudo apt update && sudo apt install dnsmasq -y
+```
+2. 打开并编辑其配置文件：
+```shell script
+sudo vi /etc/dnsmasq.conf
+```
+3. 将内容替换成：
+```properties
+# 默认情况下 dnsmasq 会并发查询所有定义了上游 DNS，这里先改成按照制定顺序
+strict-order
+# 添加若干上游 DNS 服务器
+server=223.5.5.5#53
+server=223.6.6.6#53
+server=119.29.29.29#53
+server=119.28.28.28#53
+# 提供 DNS 服务的网卡，通常情况我们不需要为外网提供 DNS 服务，所以打开内网网卡即可
+# interface=enp2s0f0   # Public ethernet interface
+interface=ens9       # Internal ethernet interface
+# 能用来收取 DNS 请求的 IP 地址，这里要加上内网网卡的 IP 和本地 IP
+# listen-address=10.1.100.1    # IP from public ethernet interface
+listen-address=192.168.3.1   # IP from internal ethernet interface
+listen-address=127.0.0.1     # Local IP
+# 禁止 dnsmasq 为外网网卡提供 DHCP 服务，否则会干扰外网网卡运行
+no-dhcp-interface=enp2s0f0
+# 绑定到网卡
+bind-interfaces
+# 设置 DHCP 服务能够分配的 IP 地址段，需要与 netplan 中的地址在同一个网段
+dhcp-range=192.168.3.50,192.168.3.150,24h
+```
+4. 保存并重启服务
+```shell scripts
+sudo systemctl restart dnsmasq.service
+```
+这时候连接到内网网卡的设备已经可以拿到自动分配的 IP 地址了，但暂时还上不了网。
+
+### 解决 DNS 污染问题
+1. 下载 [overture](https://github.com/shawn1m/overture/releases)，我这里使用的是 v1.5
+```shell script
+cd ~
+wget https://github.com/shawn1m/overture/releases/download/v1.5/overture-linux-amd64.zip
+sudo apt install unzip -y
+sudo unzip overture-linux-amd64.zip -d /opt
+cd /opt/overture
+```
+2. 打开并编辑配置文件
+```shell script
+sudo vi /opt/overture/config.json
+```
+3. 将内容替换成：
+```json
+{
+  "BindAddress": ":5353",
+  "DebugHTTPAddress": "127.0.0.1:5555",
+  "PrimaryDNS": [
+    {
+      "Name": "AliDNS",
+      "Address": "223.5.5.5:53",
+      "Protocol": "udp",
+      "SOCKS5Address": "",
+      "Timeout": 6,
+      "EDNSClientSubnet": {
+        "Policy": "disable",
+        "ExternalIP": "",
+        "NoCookie": true
+      }
+    },
+    {
+      "Name": "AliDNS2",
+      "Address": "223.6.6.6:53",
+      "Protocol": "udp",
+      "SOCKS5Address": "",
+      "Timeout": 6,
+      "EDNSClientSubnet": {
+        "Policy": "disable",
+        "ExternalIP": "",
+        "NoCookie": true
+      }
+    },
+    {
+      "Name": "DNSPod",
+      "Address": "119.29.29.29:53",
+      "Protocol": "udp",
+      "SOCKS5Address": "",
+      "Timeout": 6,
+      "EDNSClientSubnet": {
+        "Policy": "disable",
+        "ExternalIP": "",
+        "NoCookie": true
+      }
+    },
+    {
+      "Name": "DNSPod2",
+      "Address": "119.28.28.28:53",
+      "Protocol": "udp",
+      "SOCKS5Address": "",
+      "Timeout": 6,
+      "EDNSClientSubnet": {
+        "Policy": "disable",
+        "ExternalIP": "",
+        "NoCookie": true
+      }
+    }
+  ],
+  "AlternativeDNS": [
+    {
+      "Name": "OpenDNS",
+      "Address": "208.67.222.222:443",
+      "Protocol": "tcp",
+      "SOCKS5Address": "",
+      "Timeout": 6,
+      "EDNSClientSubnet": {
+        "Policy": "disable",
+        "ExternalIP": "",
+        "NoCookie": true
+      }
+    },
+    {
+      "Name": "google",
+      "Address": "8.8.8.8:53",
+      "Protocol": "tcp",
+      "Timeout": 6,
+      "MinimumTTL": 0,
+      "CacheSize" : 0,
+      "EDNSClientSubnet":{
+        "Policy": "enable",
+        "ExternalIP": "",
+        "NoCookie": true
+      }
+    },
+    {
+      "Name": "google2",
+      "Address": "8.8.4.4:53",
+      "Protocol": "tcp",
+      "Timeout": 6,
+      "MinimumTTL": 0,
+      "CacheSize" : 0,
+      "EDNSClientSubnet":{
+        "Policy": "enable",
+        "ExternalIP": "",
+        "NoCookie": true
+      }
+    }
+  ],
+  "OnlyPrimaryDNS": false,
+  "IPv6UseAlternativeDNS": false,
+  "WhenPrimaryDNSAnswerNoneUse": "PrimaryDNS",
+  "IPNetworkFile": {
+    "Primary": "/opt/overture/china_ip_list.txt",
+    "Alternative": "/opt/overture/ip_network_alternative_sample"
+  },
+  "DomainFile": {
+    "Primary": "/opt/overture/domain_primary_sample",
+    "Alternative": "/opt/overture/gfw_domain_list.txt"
+  },
+  "HostsFile": "/opt/overture/hosts_sample",
+  "MinimumTTL": 0,
+  "DomainTTLFile" : "/opt/overture/domain_ttl_sample",
+  "CacheSize" : 0,
+  "RejectQType": [255]
+}```
