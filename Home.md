@@ -237,14 +237,21 @@ sudo vi /opt/overture/config.json
 5. 保存配置文件。
 6. 创建国内IP地址列表
 ```shell scripts
-curl https://raw.githubusercontent.com/17mon/china_ip_list/master/china_ip_list.txt > /tmp/china_ip_list.txt
-sudo mv /tmp/china_ip_list.txt /opt/overture/china_ip_list.txt
+curl https://raw.githubusercontent.com/17mon/china_ip_list/master/china_ip_list.txt \
+  | sudo tee /opt/overture/china_ip_list.txt
 ```
 7. 创建潜在被污染域名列表
 ```shell scripts
-curl https://raw.githubusercontent.com/gfwlist/gfwlist/master/gfwlist.txt | base64 -d | sort -u | sed '/^$\|@@/d'| sed 's#!.\+##; s#|##g; s#@##g; s#http:\/\/##; s#https:\/\/##;' | sed '/\*/d; /apple\.com/d; /sina\.cn/d; /sina\.com\.cn/d; /baidu\.com/d; /qq\.com/d' | sed '/^[0-9]\+\.[0-9]\+\.[0-9]\+\.[0-9]\+$/d' | grep '^[0-9a-zA-Z\.-]\+$' | grep '\.' | sed 's#^\.\+##' | sort -u > /tmp/temp_gfwlist.txt
-cat /tmp/temp_gfwlist.txt | sort -u > /tmp/gfw_all_domain.txt
-sudo mv /tmp/gfw_all_domain.txt /opt/overture/gfw_domain_list.txt
+curl https://raw.githubusercontent.com/gfwlist/gfwlist/master/gfwlist.txt \
+  | base64 -d \
+  | sort -u \
+  | sed '/^$\|@@/d' \
+  | sed 's#!.\+##; s#|##g; s#@##g; s#http:\/\/##; s#https:\/\/##;' \
+  | sed '/\*/d; /apple\.com/d; /sina\.cn/d; /sina\.com\.cn/d; /baidu\.com/d; /qq\.com/d' \
+  | sed '/^[0-9]\+\.[0-9]\+\.[0-9]\+\.[0-9]\+$/d' \
+  | grep '^[0-9a-zA-Z\.-]\+$' | grep '\.' \
+  | sed 's#^\.\+##' | sort -u \
+  | sudo tee /opt/overture/gfw_domain_list.txt
 ```
 8. 再次打开 dnsmasq 的配置文件
 ```shell script
