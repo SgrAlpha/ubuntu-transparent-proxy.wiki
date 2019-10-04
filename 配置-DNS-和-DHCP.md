@@ -1,5 +1,6 @@
 这里我们使用 **dnsmasq** 来担任 DNS 以及 DHCP 的角色，当然也可以用 **isc-dhcp-server** 来做 DHCP，可以按照个人喜好来定。
 
+## 配置 dnsmasq
 1. 安装 `dnsmasq`：
 ```shell script
 sudo apt update && sudo apt install dnsmasq -y
@@ -34,4 +35,24 @@ dhcp-range=192.168.3.50,192.168.3.150,24h
 4. 保存并重启服务
 ```shell scripts
 sudo systemctl restart dnsmasq.service
+```
+
+## 关闭 systemd-resolved
+本来配完 dnsmasq 就应该差不多了，但是重启过几次之后就遇到了莫名的 DNS 无法解析的问题，查了半天居然是 systemd-resolved 搞的鬼，关掉！
+1. 运行下面的命令：
+```shell script
+sudo systemctl disable systemd-resolved.service
+sudo service systemd-resolved stop
+sudo rm /etc/resolv.conf
+echo "nameserver 127.0.0.1" | sudo tee /etc/resolv.conf
+```
+这里必须先删掉 `/etc/resolv.conf` 再向其中填入内容的原因是这个文件原来是个软连接，无法直接写。
+2. 打开 Network Manager 的配置文件：
+```shell script
+sudo vi /etc/NetworkManager/NetworkManager.conf
+```
+如果是空的就不用管，里面有东西的话，替换或者修改成如下形式：
+```ini
+[main]
+dns=default
 ```
