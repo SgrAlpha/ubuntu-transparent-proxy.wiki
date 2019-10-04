@@ -46,7 +46,6 @@ sudo service systemd-resolved stop
 sudo rm /etc/resolv.conf
 echo "nameserver 127.0.0.1" | sudo tee /etc/resolv.conf
 ```
-这里必须先删掉 `/etc/resolv.conf` 再向其中填入内容的原因是这个文件原来是个软连接，无法直接写。
 2. 打开 Network Manager 的配置文件：
 ```shell script
 sudo vi /etc/NetworkManager/NetworkManager.conf
