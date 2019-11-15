@@ -4,7 +4,7 @@
 cd ~
 wget https://github.com/shawn1m/overture/releases/download/v1.5/overture-linux-amd64.zip
 sudo apt install unzip -y
-sudo unzip overture-linux-amd64.zip -d /opt
+sudo unzip overture-linux-amd64.zip -d /opt/overture
 cd /opt/overture
 ```
 2. 打开并编辑配置文件
