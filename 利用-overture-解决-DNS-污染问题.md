@@ -1,128 +1,107 @@
 ## 安装配置 overture
-1. 下载 [overture](https://github.com/shawn1m/overture/releases)，我这里使用的是 v1.5
+1. 下载 [overture](https://github.com/shawn1m/overture/releases)，我这里使用的是 v1.7
 ```shell script
 cd ~
-wget https://github.com/shawn1m/overture/releases/download/v1.5/overture-linux-amd64.zip
+wget https://github.com/shawn1m/overture/releases/download/v1.7/overture-linux-amd64.zip
 sudo apt install unzip -y
 sudo unzip overture-linux-amd64.zip -d /opt/overture
 cd /opt/overture
 ```
 2. 打开并编辑配置文件
 ```shell script
-sudo vi /opt/overture/config.json
+sudo vi /opt/overture/config.yml
 ```
 3. 将内容替换成：
-```json
-{
-  "BindAddress": ":5353",
-  "DebugHTTPAddress": "127.0.0.1:5555",
-  "PrimaryDNS": [
-    {
-      "Name": "AliDNS",
-      "Address": "223.5.5.5:53",
-      "Protocol": "udp",
-      "SOCKS5Address": "",
-      "Timeout": 6,
-      "EDNSClientSubnet": {
-        "Policy": "disable",
-        "ExternalIP": "",
-        "NoCookie": true
-      }
-    },
-    {
-      "Name": "AliDNS2",
-      "Address": "223.6.6.6:53",
-      "Protocol": "udp",
-      "SOCKS5Address": "",
-      "Timeout": 6,
-      "EDNSClientSubnet": {
-        "Policy": "disable",
-        "ExternalIP": "",
-        "NoCookie": true
-      }
-    },
-    {
-      "Name": "DNSPod",
-      "Address": "119.29.29.29:53",
-      "Protocol": "udp",
-      "SOCKS5Address": "",
-      "Timeout": 6,
-      "EDNSClientSubnet": {
-        "Policy": "disable",
-        "ExternalIP": "",
-        "NoCookie": true
-      }
-    },
-    {
-      "Name": "DNSPod2",
-      "Address": "119.28.28.28:53",
-      "Protocol": "udp",
-      "SOCKS5Address": "",
-      "Timeout": 6,
-      "EDNSClientSubnet": {
-        "Policy": "disable",
-        "ExternalIP": "",
-        "NoCookie": true
-      }
-    }
-  ],
-  "AlternativeDNS": [
-    {
-      "Name": "OpenDNS",
-      "Address": "208.67.222.222:443",
-      "Protocol": "tcp",
-      "SOCKS5Address": "",
-      "Timeout": 6,
-      "EDNSClientSubnet": {
-        "Policy": "disable",
-        "ExternalIP": "",
-        "NoCookie": true
-      }
-    },
-    {
-      "Name": "google",
-      "Address": "8.8.8.8:53",
-      "Protocol": "tcp",
-      "Timeout": 6,
-      "MinimumTTL": 0,
-      "CacheSize" : 0,
-      "EDNSClientSubnet":{
-        "Policy": "enable",
-        "ExternalIP": "",
-        "NoCookie": true
-      }
-    },
-    {
-      "Name": "google2",
-      "Address": "8.8.4.4:53",
-      "Protocol": "tcp",
-      "Timeout": 6,
-      "MinimumTTL": 0,
-      "CacheSize" : 0,
-      "EDNSClientSubnet":{
-        "Policy": "enable",
-        "ExternalIP": "",
-        "NoCookie": true
-      }
-    }
-  ],
-  "OnlyPrimaryDNS": false,
-  "IPv6UseAlternativeDNS": false,
-  "WhenPrimaryDNSAnswerNoneUse": "PrimaryDNS",
-  "IPNetworkFile": {
-    "Primary": "/opt/overture/china_ip_list.txt",
-    "Alternative": "/opt/overture/ip_network_alternative_sample"
-  },
-  "DomainFile": {
-    "Primary": "/opt/overture/domain_primary_sample",
-    "Alternative": "/opt/overture/gfw_domain_list.txt"
-  },
-  "HostsFile": "/opt/overture/hosts_sample",
-  "MinimumTTL": 0,
-  "DomainTTLFile" : "/opt/overture/domain_ttl_sample",
-  "CacheSize" : 0,
-  "RejectQType": [255]
-}
+```yaml
+bindAddress: :5353
+debugHTTPAddress: 127.0.0.1:5555
+dohEnabled: false
+primaryDNS:
+  - name: AliDNS
+    address: 223.5.5.5:53
+    protocol: udp
+    socks5Address:
+    timeout: 6
+    ednsClientSubnet:
+      policy: disable
+      externalIP:
+      noCookie: true
+  - name: AliDNS2
+    address: 223.6.6.6:53
+    protocol: udp
+    socks5Address:
+    timeout: 6
+    ednsClientSubnet:
+      policy: disable
+      externalIP:
+      noCookie: true
+  - name: DNSPod
+    address: 119.29.29.29:53
+    protocol: udp
+    socks5Address:
+    timeout: 6
+    ednsClientSubnet:
+      policy: disable
+      externalIP:
+      noCookie: true
+  - name: DNSPod2
+    address: 119.28.28.28:53
+    protocol: udp
+    socks5Address:
+    timeout: 6
+    ednsClientSubnet:
+      policy: disable
+      externalIP:
+      noCookie: true
+alternativeDNS:
+  - name: Google
+    address: 8.8.8.8:53
+    protocol: tcp
+    socks5Address:
+    timeout: 6
+    ednsClientSubnet:
+      policy: enabled
+      externalIP:
+      noCookie: true
+  - name: Google2
+    address: 8.8.4.4:53
+    protocol: tcp
+    socks5Address:
+    timeout: 6
+    ednsClientSubnet:
+      policy: enabled
+      externalIP:
+      noCookie: true
+  - name: OpenDNS
+    address: 208.67.222.222:443
+    protocol: tcp
+    socks5Address:
+    timeout: 6
+    ednsClientSubnet:
+      policy: disabled
+      externalIP:
+      noCookie: true
+onlyPrimaryDNS: false
+ipv6UseAlternativeDNS: false
+alternativeDNSConcurrent: false
+whenPrimaryDNSAnswerNoneUse: primaryDNS
+ipNetworkFile:
+  primary: ./china_ip_list.txt
+  alternative: ./ip_network_alternative_sample
+domainFile:
+  primary: ./domain_primary_sample
+  alternative: ./gfw_domain_list.txt
+  matcher: full-map
+hostsFile:
+  hostsFile: ./hosts_sample
+  finder: full-map
+minimumTTL: 0
+domainTTLFile: ./domain_ttl_sample
+cacheSize: 1000
+cacheRedisUrl:
+cacheRedisConnectionPoolSize:
+rejectQType:
+  - 255
 ```
 4. 其中的：
    * **BindAddress** - 服务绑定的地址，我们把端口号换成 **5353** 以避免和 dnsmasq 冲突
